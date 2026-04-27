@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>诗韵 - 智能诗歌创作平台</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">诗韵</h1>
+            <p class="subtitle">智能诗歌创作平台</p>
+        </header>
+
+        <nav class="nav">
+            <button class="nav-btn active" data-tab="generate">创作</button>
+            <button class="nav-btn" data-tab="famous">名家</button>
+            <button class="nav-btn" data-tab="history">记录</button>
+        </nav>
+
+        <main class="main-content">
+            <!-- 创作面板 -->
+            <section id="generate-panel" class="panel active">
+                <div class="input-section">
+                    <div class="form-group">
+                        <label for="theme-input">请输入主题或一句话：</label>
+                        <textarea id="theme-input" class="theme-input" placeholder="例如：春天的夜晚，月光洒在窗前..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="poem-type">诗歌体裁：</label>
+                        <select id="poem-type" class="poem-type-select">
+                            <option value="modern">现代诗</option>
+                            <option value="ancient">古体诗</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="poem-style">风格偏好：</label>
+                        <select id="poem-style" class="poem-style-select">
+                            <option value="elegant">典雅婉约</option>
+                            <option value="heroic">豪放雄浑</option>
+                            <option value="pastoral">田园清新</option>
+                            <option value="melancholy">忧郁深情</option>
+                            <option value="philosophical">哲思隽永</option>
+                        </select>
+                    </div>
+
+                    <button id="generate-btn" class="generate-btn">生成诗歌</button>
+                </div>
+
+                <div class="output-section">
+                    <div class="poem-display">
+                        <h3 class="section-title">生成的诗歌</h3>
+                        <div id="poem-output" class="poem-content">
+                            <p class="placeholder">诗歌将在这里呈现...</p>
+                        </div>
+                        <div class="poem-actions">
+                            <button id="analyze-btn" class="action-btn">诗歌分析</button>
+                            <button id="save-btn" class="action-btn">保存记录</button>
+                        </div>
+                    </div>
+
+                    <div id="analysis-section" class="analysis-section hidden">
+                        <h3 class="section-title">诗歌分析</h3>
+                        <div id="analysis-output" class="analysis-content"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 名家面板 -->
+            <section id="famous-panel" class="panel">
+                <div class="poet-list">
+                    <h3 class="section-title">选择诗人</h3>
+                    <div class="poet-buttons">
+                        <button class="poet-btn" data-poet="libai">李白</button>
+                        <button class="poet-btn" data-poet="dufu">杜甫</button>
+                        <button class="poet-btn" data-poet="haizi">海子</button>
+                        <button class="poet-btn" data-poet="zhimo">徐志摩</button>
+                    </div>
+                </div>
+
+                <div class="famous-poems-display">
+                    <h3 class="section-title">诗歌作品</h3>
+                    <div id="famous-poems-list" class="poems-list">
+                        <p class="placeholder">请选择诗人...</p>
+                    </div>
+                </div>
+
+                <div class="reconstruct-section">
+                    <h3 class="section-title">诗歌重构</h3>
+                    <div class="form-group">
+                        <label for="reconstruct-input">输入诗歌片段（根据此片段重构全诗）：</label>
+                        <textarea id="reconstruct-input" class="reconstruct-input" placeholder="例如：面朝大海，春暖花开..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="reconstruct-type">诗歌体裁：</label>
+                        <select id="reconstruct-type" class="reconstruct-type-select">
+                            <option value="modern">现代诗</option>
+                            <option value="ancient">古体诗</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="reconstruct-preference">风格偏好：</label>
+                        <select id="reconstruct-preference" class="reconstruct-preference-select">
+                            <option value="elegant">典雅婉约</option>
+                            <option value="heroic">豪放雄浑</option>
+                            <option value="pastoral">田园清新</option>
+                            <option value="melancholy">忧郁深情</option>
+                            <option value="philosophical">哲思隽永</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="reconstruct-style">诗人风格参考（可选）：</label>
+                        <select id="reconstruct-style" class="reconstruct-style-select">
+                            <option value="">不参考特定诗人</option>
+                            <option value="libai">李白风格</option>
+                            <option value="dufu">杜甫风格</option>
+                            <option value="haizi">海子风格</option>
+                            <option value="zhimo">徐志摩风格</option>
+                        </select>
+                    </div>
+                    <button id="reconstruct-btn" class="generate-btn">重构诗歌</button>
+                </div>
+            </section>
+
+            <!-- 历史记录面板 -->
+            <section id="history-panel" class="panel">
+                <div class="history-header">
+                    <h3 class="section-title">我的创作记录</h3>
+                    <button id="clear-history-btn" class="clear-btn">清空记录</button>
+                </div>
+                <div id="history-list" class="history-list">
+                    <p class="placeholder">暂无创作记录...</p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2026 诗韵 - 智能诗歌创作平台</p>
+        </footer>
+    </div>
+
+    <script src="modules/famousPoems.js"></script>
+    <script src="modules/poemStorage.js"></script>
+    <script src="modules/poemGenerator.js"></script>
+    <script src="modules/poemAnalyzer.js"></script>
+    <script src="modules/poemReconstructor.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
