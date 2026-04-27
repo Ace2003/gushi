@@ -95,8 +95,26 @@
                         <textarea id="reconstruct-input" class="reconstruct-input" placeholder="例如：面朝大海，春暖花开..."></textarea>
                     </div>
                     <div class="form-group">
-                        <label for="reconstruct-style">选择风格参考：</label>
+                        <label for="reconstruct-type">诗歌体裁：</label>
+                        <select id="reconstruct-type" class="reconstruct-type-select">
+                            <option value="modern">现代诗</option>
+                            <option value="ancient">古体诗</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="reconstruct-preference">风格偏好：</label>
+                        <select id="reconstruct-preference" class="reconstruct-preference-select">
+                            <option value="elegant">典雅婉约</option>
+                            <option value="heroic">豪放雄浑</option>
+                            <option value="pastoral">田园清新</option>
+                            <option value="melancholy">忧郁深情</option>
+                            <option value="philosophical">哲思隽永</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="reconstruct-style">诗人风格参考（可选）：</label>
                         <select id="reconstruct-style" class="reconstruct-style-select">
+                            <option value="">不参考特定诗人</option>
                             <option value="libai">李白风格</option>
                             <option value="dufu">杜甫风格</option>
                             <option value="haizi">海子风格</option>

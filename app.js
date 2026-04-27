@@ -185,17 +185,21 @@ document.addEventListener('DOMContentLoaded', function() {
 
         reconstructPoem() {
             const fragmentInput = document.getElementById('reconstruct-input');
+            const typeSelect = document.getElementById('reconstruct-type');
+            const preferenceSelect = document.getElementById('reconstruct-preference');
             const styleSelect = document.getElementById('reconstruct-style');
 
             const fragment = fragmentInput.value.trim();
-            const style = styleSelect.value;
+            const type = typeSelect.value;
+            const preference = preferenceSelect.value;
+            const poetStyle = styleSelect.value;
 
             if (!fragment) {
                 alert('请输入诗歌片段！');
                 return;
             }
 
-            const result = PoemReconstructor.reconstruct(fragment, style);
+            const result = PoemReconstructor.reconstruct(fragment, type, preference, poetStyle);
 
             this.displayReconstructedPoem(result);
         },
@@ -203,11 +207,16 @@ document.addEventListener('DOMContentLoaded', function() {
         displayReconstructedPoem(result) {
             const poemsList = document.getElementById('famous-poems-list');
             
+            let styleInfo = `${result.type} | ${result.preference}`;
+            if (result.poet && result.poet !== "佚名") {
+                styleInfo += ` | 参考${result.poet}风格`;
+            }
+            
             let html = `
                 <div class="poem-item">
                     <h4>【重构诗歌】${result.title}</h4>
                     <p style="margin-bottom: 10px; color: #8b4513; font-size: 0.9rem;">
-                        风格参考：${result.poet}（${result.style}）
+                        ${styleInfo}
                     </p>
                     <p>${this.escapeHtml(result.poem)}</p>
                 </div>

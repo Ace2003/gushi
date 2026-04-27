@@ -213,7 +213,8 @@ const PoemGenerator = {
             nature: false,
             love: false,
             life: false,
-            nature_place: false
+            nature_place: false,
+            customKeywords: []
         };
 
         for (const [category, words] of Object.entries(keywords)) {
@@ -225,6 +226,9 @@ const PoemGenerator = {
             }
         }
 
+        const customWords = theme.split(/[，。！？、；：""''（）\s]+/).filter(w => w.length > 0);
+        result.customKeywords = customWords;
+
         return result;
     },
 
@@ -232,10 +236,16 @@ const PoemGenerator = {
         const vocab = this.styleVocab[style];
         const template = this.randomChoice(this.modernTemplates);
         
-        const themeKeywords = this.analyzeTheme(theme);
+        const themeAnalysis = this.analyzeTheme(theme);
+        const customKeywords = themeAnalysis.customKeywords;
         
         const fillTemplate = (templateStr) => {
             let result = templateStr;
+            
+            if (customKeywords.length > 0 && Math.random() > 0.3) {
+                result = result.replace(/\{noun\}/, () => this.randomChoice(customKeywords));
+            }
+            
             result = result.replace(/\{adjective\}/g, () => this.randomChoice(vocab.adjectives));
             result = result.replace(/\{noun\}/g, () => this.randomChoice(vocab.nouns));
             result = result.replace(/\{verb\}/g, () => this.randomChoice(vocab.verbs));
@@ -263,23 +273,131 @@ const PoemGenerator = {
     addThemeElements(poem, theme, style) {
         const themeWords = theme.split(/[，。！？、；：""''（）\s]+/).filter(w => w.length > 0);
         
-        if (themeWords.length > 0) {
-            const keyWords = themeWords.slice(0, 3);
-            const lines = poem.split("\n");
+        if (themeWords.length === 0) {
+            return poem;
+        }
+
+        const keyWords = themeWords.slice(0, 3);
+        const lines = poem.split("\n");
+        const vocab = this.styleVocab[style];
+
+        const metaphorPatterns = {
+            elegant: [
+                (keyword) => `${keyword}如{adjective}的{noun}`,
+                (keyword) => `在{adjective}的{noun}中，${keyword}{adverb}{verb}`,
+                (keyword) => `${keyword}如{adverb}{verb}的{noun}`,
+                (keyword) => `那{adjective}的${keyword}`,
+                (keyword) => `{adjective}的{noun}中，${keyword}轻轻{verb}`,
+                (keyword) => `${keyword}，如{adjective}的{noun}般{adverb}{verb}`
+            ],
+            heroic: [
+                (keyword) => `${keyword}{adverb}{verb}于{adjective}的天地`,
+                (keyword) => `如{adjective}的{noun}般，${keyword}{verb}`,
+                (keyword) => `${keyword}{verb}着{adjective}的气概`,
+                (keyword) => `{adjective}的${keyword}`,
+                (keyword) => `${keyword}，{adverb}{verb}于{adjective}的{noun}`,
+                (keyword) => `{adjective}的{noun}中，${keyword}{adverb}{verb}`
+            ],
+            pastoral: [
+                (keyword) => `${keyword}在{adjective}的{noun}中{adverb}{verb}`,
+                (keyword) => `{adverb}{verb}的${keyword}，如{adjective}的{noun}`,
+                (keyword) => `${keyword}{adverb}{verb}在{adjective}的时光里`,
+                (keyword) => `那{adjective}的${keyword}`,
+                (keyword) => `${keyword}，{adverb}{verb}在{adjective}的{noun}间`,
+                (keyword) => `{adjective}的{noun}旁，${keyword}{adverb}{verb}`
+            ],
+            melancholy: [
+                (keyword) => `${keyword}{adverb}{verb}在{adjective}的夜`,
+                (keyword) => `{adjective}的${keyword}，{verb}着{adjective}的心事`,
+                (keyword) => `在{adjective}的{noun}里，${keyword}{adverb}{verb}`,
+                (keyword) => `{adjective}的${keyword}`,
+                (keyword) => `${keyword}，{adverb}{verb}在{adjective}的{noun}中`,
+                (keyword) => `{adjective}的{noun}里，${keyword}{verb}着{adjective}的思绪`
+            ],
+            philosophical: [
+                (keyword) => `${keyword}如{adjective}的{noun}，{adverb}{verb}不息`,
+                (keyword) => `在{adjective}的{noun}中，${keyword}{verb}着真理`,
+                (keyword) => `${keyword}{verb}，{adjective}而{adjective}`,
+                (keyword) => `{adjective}的${keyword}`,
+                (keyword) => `${keyword}，如{adjective}的{noun}般{adverb}{verb}`,
+                (keyword) => `{adjective}的{noun}中，${keyword}{verb}着{adjective}的思考`
+            ]
+        };
+
+        const patterns = metaphorPatterns[style] || metaphorPatterns.elegant;
+        const nonEmptyLines = [];
+        
+        for (let i = 0; i < lines.length; i++) {
+            if (lines[i].trim().length > 0) {
+                nonEmptyLines.push(i);
+            }
+        }
+
+        if (nonEmptyLines.length === 0) {
+            return poem;
+        }
+
+        let keywordPositions = [];
+        if (nonEmptyLines.length >= 1) {
+            keywordPositions.push(nonEmptyLines[Math.floor(nonEmptyLines.length * 0.1)]);
+        }
+        if (nonEmptyLines.length >= 2) {
+            keywordPositions.push(nonEmptyLines[Math.floor(nonEmptyLines.length * 0.5)]);
+        }
+        if (nonEmptyLines.length >= 3) {
+            keywordPositions.push(nonEmptyLines[Math.floor(nonEmptyLines.length * 0.85)]);
+        }
+
+        keywordPositions = [...new Set(keywordPositions)];
+
+        for (let i = 0; i < Math.min(keyWords.length, keywordPositions.length); i++) {
+            const lineIndex = keywordPositions[i];
+            const keyword = keyWords[i];
             
-            for (let i = 0; i < Math.min(keyWords.length, lines.length); i++) {
-                if (Math.random() > 0.5) {
-                    const lineIndex = Math.floor(Math.random() * lines.length);
-                    if (lines[lineIndex].length > 0 && !lines[lineIndex].includes(keyWords[i])) {
-                        if (lines[lineIndex].length < 20) {
-                            lines[lineIndex] = lines[lineIndex].replace(/[，。]$/, "") + keyWords[i] + "，";
-                        }
-                    }
+            const pattern = this.randomChoice(patterns);
+            let metaphor = pattern(keyword);
+            
+            metaphor = metaphor.replace(/\{adjective\}/g, () => this.randomChoice(vocab.adjectives));
+            metaphor = metaphor.replace(/\{noun\}/g, () => this.randomChoice(vocab.nouns));
+            metaphor = metaphor.replace(/\{verb\}/g, () => this.randomChoice(vocab.verbs));
+            metaphor = metaphor.replace(/\{adverb\}/g, () => this.randomChoice(vocab.adverbs));
+
+            if (lineIndex === keywordPositions[keywordPositions.length - 1]) {
+                if (!metaphor.endsWith("。")) {
+                    metaphor += "。";
+                }
+            } else {
+                if (!metaphor.endsWith("，") && !metaphor.endsWith("。")) {
+                    metaphor += "，";
                 }
             }
-            
-            poem = lines.join("\n");
+
+            lines[lineIndex] = metaphor;
         }
+
+        if (keyWords.length > keywordPositions.length) {
+            const remainingKeywords = keyWords.slice(keywordPositions.length);
+            const lastLineIndex = nonEmptyLines[nonEmptyLines.length - 1];
+            
+            let extraLines = "";
+            for (const keyword of remainingKeywords) {
+                const pattern = this.randomChoice(patterns);
+                let metaphor = pattern(keyword);
+                metaphor = metaphor.replace(/\{adjective\}/g, () => this.randomChoice(vocab.adjectives));
+                metaphor = metaphor.replace(/\{noun\}/g, () => this.randomChoice(vocab.nouns));
+                metaphor = metaphor.replace(/\{verb\}/g, () => this.randomChoice(vocab.verbs));
+                metaphor = metaphor.replace(/\{adverb\}/g, () => this.randomChoice(vocab.adverbs));
+                
+                if (!metaphor.endsWith("。")) {
+                    metaphor += "。";
+                }
+                extraLines += "\n" + metaphor;
+            }
+            
+            lines[lastLineIndex] = lines[lastLineIndex].replace(/[，。]$/, "。") + extraLines;
+        }
+
+        poem = lines.join("\n");
         
         return poem;
     },

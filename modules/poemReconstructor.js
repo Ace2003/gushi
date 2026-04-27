@@ -189,13 +189,18 @@ const PoemReconstructor = {
         return lines.join("\n");
     },
 
-    reconstruct(fragment, poetId) {
-        const poet = this.poetStyles[poetId];
-        
-        if (!poet) {
-            return this.reconstructWithDefault(fragment);
+    reconstruct(fragment, type = "modern", style = "elegant", poetId = null) {
+        if (poetId && poetId !== "") {
+            const poet = this.poetStyles[poetId];
+            if (poet) {
+                return this.reconstructWithPoetStyle(fragment, type, style, poet);
+            }
         }
 
+        return this.reconstructWithStyle(fragment, type, style);
+    },
+
+    reconstructWithPoetStyle(fragment, type, style, poet) {
         const structure = this.randomChoice(poet.structures);
         let poem = "";
 
@@ -204,6 +209,7 @@ const PoemReconstructor = {
         }
 
         poem = this.integrateFragment(poem, fragment, poet);
+        poem = PoemGenerator.addThemeElements(poem, fragment, style);
 
         const title = this.generateTitle(fragment, poet);
         
@@ -211,47 +217,38 @@ const PoemReconstructor = {
             poet: poet.name,
             title: title,
             poem: poem.trim(),
-            style: poet.style
+            style: poet.style,
+            type: type === "modern" ? "现代诗" : "古体诗",
+            preference: PoemGenerator.getStyleName(style)
         };
     },
 
-    reconstructWithDefault(fragment) {
-        const keywords = this.extractKeywords(fragment);
-        const defaultVocab = {
-            adjectives: ["美丽", "温柔", "忧伤", "快乐", "明亮", "暗淡", "温暖", "寒冷"],
-            nouns: ["时光", "岁月", "青春", "梦想", "爱情", "友情", "天空", "大地"],
-            verbs: ["流淌", "飞逝", "绽放", "凋零", "思念", "回忆", "期待", "等待"],
-            adverbs: ["轻轻", "悄悄", "慢慢", "静静", "悠悠", "淡淡"],
-            openings: [
-                "在{adjective}的{noun}中，",
-                "当{noun}{verb}时，",
-                "我{verb}着{adjective}的{noun}，"
-            ],
-            closings: [
-                "而{noun}依然{verb}。",
-                "这就是{adjective}的{noun}。",
-                "让{noun}{verb}在心田。"
-            ]
-        };
-
-        const structures = [
-            ["{opening}\n{noun}在{adverb}{verb}，\n{adjective}的{noun}，\n{verb}着{adjective}的思绪。",
-            "{noun}如此{adjective}，\n{adverb}{verb}在{adjective}的{noun}。\n而{adjective}的{noun}，\n{adverb}{verb}。\n{closing}"]
-        ];
-
-        let poem = "";
-        for (const template of structures) {
-            poem += this.fillTemplate(template, defaultVocab, fragment) + "\n\n";
+    reconstructWithStyle(fragment, type, style) {
+        if (type === "modern") {
+            const poem = PoemGenerator.generate(fragment, type, style);
+            return {
+                poet: "佚名",
+                title: this.generateSimpleTitle(fragment),
+                poem: poem,
+                style: PoemGenerator.getStyleName(style),
+                type: "现代诗",
+                preference: PoemGenerator.getStyleName(style)
+            };
+        } else {
+            const poem = PoemGenerator.generate(fragment, type, style);
+            return {
+                poet: "佚名",
+                title: this.generateSimpleTitle(fragment),
+                poem: poem,
+                style: PoemGenerator.getStyleName(style),
+                type: "古体诗",
+                preference: PoemGenerator.getStyleName(style)
+            };
         }
+    },
 
-        poem = this.integrateFragment(poem, fragment, null);
-
-        return {
-            poet: "佚名",
-            title: this.generateSimpleTitle(fragment),
-            poem: poem.trim(),
-            style: "自由风格"
-        };
+    reconstructWithDefault(fragment) {
+        return this.reconstructWithStyle(fragment, "modern", "elegant");
     },
 
     generateTitle(fragment, poet) {
