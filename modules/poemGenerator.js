@@ -279,54 +279,8 @@ const PoemGenerator = {
 
         const keyWords = themeWords.slice(0, 3);
         const lines = poem.split("\n");
-        const vocab = this.styleVocab[style];
 
-        const metaphorPatterns = {
-            elegant: [
-                (keyword) => `${keyword}如{adjective}的{noun}`,
-                (keyword) => `在{adjective}的{noun}中，${keyword}{adverb}{verb}`,
-                (keyword) => `${keyword}如{adverb}{verb}的{noun}`,
-                (keyword) => `那{adjective}的${keyword}`,
-                (keyword) => `{adjective}的{noun}中，${keyword}轻轻{verb}`,
-                (keyword) => `${keyword}，如{adjective}的{noun}般{adverb}{verb}`
-            ],
-            heroic: [
-                (keyword) => `${keyword}{adverb}{verb}于{adjective}的天地`,
-                (keyword) => `如{adjective}的{noun}般，${keyword}{verb}`,
-                (keyword) => `${keyword}{verb}着{adjective}的气概`,
-                (keyword) => `{adjective}的${keyword}`,
-                (keyword) => `${keyword}，{adverb}{verb}于{adjective}的{noun}`,
-                (keyword) => `{adjective}的{noun}中，${keyword}{adverb}{verb}`
-            ],
-            pastoral: [
-                (keyword) => `${keyword}在{adjective}的{noun}中{adverb}{verb}`,
-                (keyword) => `{adverb}{verb}的${keyword}，如{adjective}的{noun}`,
-                (keyword) => `${keyword}{adverb}{verb}在{adjective}的时光里`,
-                (keyword) => `那{adjective}的${keyword}`,
-                (keyword) => `${keyword}，{adverb}{verb}在{adjective}的{noun}间`,
-                (keyword) => `{adjective}的{noun}旁，${keyword}{adverb}{verb}`
-            ],
-            melancholy: [
-                (keyword) => `${keyword}{adverb}{verb}在{adjective}的夜`,
-                (keyword) => `{adjective}的${keyword}，{verb}着{adjective}的心事`,
-                (keyword) => `在{adjective}的{noun}里，${keyword}{adverb}{verb}`,
-                (keyword) => `{adjective}的${keyword}`,
-                (keyword) => `${keyword}，{adverb}{verb}在{adjective}的{noun}中`,
-                (keyword) => `{adjective}的{noun}里，${keyword}{verb}着{adjective}的思绪`
-            ],
-            philosophical: [
-                (keyword) => `${keyword}如{adjective}的{noun}，{adverb}{verb}不息`,
-                (keyword) => `在{adjective}的{noun}中，${keyword}{verb}着真理`,
-                (keyword) => `${keyword}{verb}，{adjective}而{adjective}`,
-                (keyword) => `{adjective}的${keyword}`,
-                (keyword) => `${keyword}，如{adjective}的{noun}般{adverb}{verb}`,
-                (keyword) => `{adjective}的{noun}中，${keyword}{verb}着{adjective}的思考`
-            ]
-        };
-
-        const patterns = metaphorPatterns[style] || metaphorPatterns.elegant;
         const nonEmptyLines = [];
-        
         for (let i = 0; i < lines.length; i++) {
             if (lines[i].trim().length > 0) {
                 nonEmptyLines.push(i);
@@ -354,13 +308,72 @@ const PoemGenerator = {
             const lineIndex = keywordPositions[i];
             const keyword = keyWords[i];
             
-            const pattern = this.randomChoice(patterns);
-            let metaphor = pattern(keyword);
+            let metaphor;
             
-            metaphor = metaphor.replace(/\{adjective\}/g, () => this.randomChoice(vocab.adjectives));
-            metaphor = metaphor.replace(/\{noun\}/g, () => this.randomChoice(vocab.nouns));
-            metaphor = metaphor.replace(/\{verb\}/g, () => this.randomChoice(vocab.verbs));
-            metaphor = metaphor.replace(/\{adverb\}/g, () => this.randomChoice(vocab.adverbs));
+            if (typeof WordSemantics !== 'undefined') {
+                const associations = WordSemantics.getAssociations(keyword, style);
+                
+                const originalKeyword = keyword;
+                
+                const metaphorTemplates = {
+                    elegant: [
+                        `在{adjective}的{noun}中，${originalKeyword}如诗般流淌`,
+                        `${originalKeyword}，如{adjective}的{noun}般{adverb}{verb}`,
+                        `那{adjective}的{noun}，因${originalKeyword}而更加动人`,
+                        `${originalKeyword}，在{adjective}的时光里{adverb}{verb}`,
+                        `在{adjective}的{noun}中，${originalKeyword}闪耀着独特的光芒`
+                    ],
+                    heroic: [
+                        `${originalKeyword}{adverb}{verb}于{adjective}的天地之间`,
+                        `如{adjective}的{noun}般，${originalKeyword}{verb}着磅礴的气势`,
+                        `${originalKeyword}，{adverb}{verb}在{adjective}的{noun}中`,
+                        `那{adjective}的{noun}，见证着${originalKeyword}的辉煌`,
+                        `${originalKeyword}{verb}着{adjective}的气概，响彻云霄`
+                    ],
+                    pastoral: [
+                        `${originalKeyword}在{adjective}的{noun}中{adverb}{verb}`,
+                        `{adverb}{verb}的${originalKeyword}，如{adjective}的{noun}般悠然`,
+                        `${originalKeyword}，{adverb}{verb}在{adjective}的田园风光中`,
+                        `那{adjective}的{noun}，因${originalKeyword}而更加宁静`,
+                        `${originalKeyword}，在{adjective}的自然中静静{verb}`
+                    ],
+                    melancholy: [
+                        `${originalKeyword}{adverb}{verb}在{adjective}的夜色中`,
+                        `{adjective}的${originalKeyword}，{verb}着{adjective}的心事`,
+                        `在{adjective}的{noun}里，${originalKeyword}{adverb}{verb}`,
+                        `那{adjective}的{noun}，承载着${originalKeyword}的忧伤`,
+                        `${originalKeyword}，如{adjective}的{noun}般凄婉`
+                    ],
+                    philosophical: [
+                        `${originalKeyword}如{adjective}的{noun}，{adverb}{verb}不息`,
+                        `在{adjective}的{noun}中，${originalKeyword}{verb}着深邃的思考`,
+                        `${originalKeyword}，{adjective}而{adjective}，引人深思`,
+                        `那{adjective}的{noun}，蕴含着${originalKeyword}的智慧`,
+                        `${originalKeyword}，在{adjective}的真理中{adverb}{verb}`
+                    ]
+                };
+
+                const templates = metaphorTemplates[style] || metaphorTemplates.elegant;
+                metaphor = this.randomChoice(templates);
+                
+                metaphor = metaphor.replace(/\{adjective\}/g, () => this.randomChoice(associations.adjectives));
+                metaphor = metaphor.replace(/\{noun\}/g, () => this.randomChoice(associations.nouns));
+                metaphor = metaphor.replace(/\{verb\}/g, () => this.randomChoice(associations.verbs));
+                metaphor = metaphor.replace(/\{adverb\}/g, () => this.randomChoice(associations.adverbs));
+            } else {
+                const vocab = this.styleVocab[style];
+                const simplePatterns = [
+                    `${keyword}，如{adjective}的{noun}般{adverb}{verb}`,
+                    `在{adjective}的{noun}中，${keyword}{adverb}{verb}`,
+                    `那{adjective}的{noun}，因${keyword}而动人`
+                ];
+                
+                const pattern = this.randomChoice(simplePatterns);
+                metaphor = pattern.replace(/\{adjective\}/g, () => this.randomChoice(vocab.adjectives))
+                                  .replace(/\{noun\}/g, () => this.randomChoice(vocab.nouns))
+                                  .replace(/\{verb\}/g, () => this.randomChoice(vocab.verbs))
+                                  .replace(/\{adverb\}/g, () => this.randomChoice(vocab.adverbs));
+            }
 
             if (lineIndex === keywordPositions[keywordPositions.length - 1]) {
                 if (!metaphor.endsWith("。")) {
@@ -381,12 +394,30 @@ const PoemGenerator = {
             
             let extraLines = "";
             for (const keyword of remainingKeywords) {
-                const pattern = this.randomChoice(patterns);
-                let metaphor = pattern(keyword);
-                metaphor = metaphor.replace(/\{adjective\}/g, () => this.randomChoice(vocab.adjectives));
-                metaphor = metaphor.replace(/\{noun\}/g, () => this.randomChoice(vocab.nouns));
-                metaphor = metaphor.replace(/\{verb\}/g, () => this.randomChoice(vocab.verbs));
-                metaphor = metaphor.replace(/\{adverb\}/g, () => this.randomChoice(vocab.adverbs));
+                let metaphor;
+                
+                if (typeof WordSemantics !== 'undefined') {
+                    const associations = WordSemantics.getAssociations(keyword, style);
+                    const originalKeyword = keyword;
+                    
+                    const extraTemplates = [
+                        `${originalKeyword}，在{adjective}的{noun}中{adverb}{verb}`,
+                        `那{adjective}的{noun}，因${originalKeyword}而更加{adjective}`
+                    ];
+                    
+                    metaphor = this.randomChoice(extraTemplates);
+                    metaphor = metaphor.replace(/\{adjective\}/g, () => this.randomChoice(associations.adjectives))
+                                      .replace(/\{noun\}/g, () => this.randomChoice(associations.nouns))
+                                      .replace(/\{verb\}/g, () => this.randomChoice(associations.verbs))
+                                      .replace(/\{adverb\}/g, () => this.randomChoice(associations.adverbs));
+                } else {
+                    const vocab = this.styleVocab[style];
+                    metaphor = `${keyword}，在{adjective}的{noun}中{adverb}{verb}`
+                        .replace(/\{adjective\}/g, () => this.randomChoice(vocab.adjectives))
+                        .replace(/\{noun\}/g, () => this.randomChoice(vocab.nouns))
+                        .replace(/\{verb\}/g, () => this.randomChoice(vocab.verbs))
+                        .replace(/\{adverb\}/g, () => this.randomChoice(vocab.adverbs));
+                }
                 
                 if (!metaphor.endsWith("。")) {
                     metaphor += "。";
